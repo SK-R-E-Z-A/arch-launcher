@@ -113,8 +113,15 @@ Install:
 adb install -r build\minilaunch.apk
 ```
 
-The APK is debug-signed. Treat it as something to build yourself, not a
-release artifact.
+### Signing
+
+If `~/.android/arch-release.jks` exists, with its password in
+`~/.android/arch-release.pass.txt`, the script signs with that key. Neither
+file is in this repo and neither should ever be.
+
+Without them it falls back to the SDK's debug key. That is fine for installing
+on your own device, but a debug-signed APK proves nothing about who built it —
+the key is on every machine with the Android SDK.
 
 ## Uninstalling
 

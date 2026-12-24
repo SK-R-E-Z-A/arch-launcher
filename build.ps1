@@ -9,6 +9,12 @@ $ROOT = $PSScriptRoot
 $OUT = "$ROOT\build"
 $KS  = "$env:USERPROFILE\.android\debug.keystore"
 
+# Release key, if you have one. Keystore and password live outside the repo
+# and are never committed. Without them the build falls back to the debug key,
+# which is fine for local installs but is not a signature anyone should trust.
+$RKS = "$env:USERPROFILE\.android\arch-release.jks"
+$RPW = "$env:USERPROFILE\.android\arch-release.pass.txt"
+
 Remove-Item -Recurse -Force $OUT -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path "$OUT\gen","$OUT\classes","$OUT\dex" | Out-Null
 
@@ -61,6 +67,19 @@ Pop-Location
 if ($LASTEXITCODE) { throw "zipalign failed" }
 
 Write-Host "[6/6] signing"
+if ((Test-Path $RKS) -and (Test-Path $RPW)) {
+  $pw = (Get-Content $RPW -Raw).Trim()
+  Write-Host "      release key"
+  & "$BT\apksigner.bat" sign --ks $RKS --ks-key-alias arch `
+      --ks-pass "pass:$pw" --key-pass "pass:$pw" `
+      --out "$OUT\minilaunch.apk" "$OUT\aligned.apk"
+  if ($LASTEXITCODE) { throw "apksigner failed" }
+  & "$BT\apksigner.bat" verify --print-certs "$OUT\minilaunch.apk" | Select-Object -First 2
+  "`nAPK: $OUT\minilaunch.apk  ($([math]::Round((Get-Item "$OUT\minilaunch.apk").Length/1KB,1)) KB)"
+  exit 0
+}
+
+Write-Host "      debug key (no release keystore found)"
 if (-not (Test-Path $KS)) {
   New-Item -ItemType Directory -Force -Path (Split-Path $KS) | Out-Null
   & keytool -genkeypair -keystore $KS -storepass android -keypass android `
