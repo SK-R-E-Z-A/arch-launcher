@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- windowShowWallpaper=false is the important line: the launcher draws a
+         solid colour instead of compositing the wallpaper, which is where One UI
+         Home spends ~32 MB of EGL/GL texture memory. -->
+    <style name="HomeTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowBackground">@color/home_bg</item>
+        <!-- The system's own window animation is composited on the render
+             thread and is what makes returning to the home screen feel
+             smooth rather than abrupt. @null here saved nothing measurable
+             and made every app-close a hard cut, so it is gone. -->
+        <item name="android:windowContentTransitions">false</item>
+        <item name="android:windowActivityTransitions">false</item>
+    </style>
+</resources>
