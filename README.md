@@ -146,3 +146,8 @@ Long-press an icon for its App info screen. That is the whole feature set.
   that takes well under a second, so it was not worth making incremental.
 - The launcher icon is a plain vector, not an adaptive icon, so it keeps its
   square edges where other icons get the system's rounded mask.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Saiful Kabir Reza.
+If you share this project or something built from it, keep the [NOTICE](NOTICE) file, which credits the author.
